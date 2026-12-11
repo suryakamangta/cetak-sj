@@ -1,0 +1,45 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Versi APK diambil dari version.json (satu sumber untuk build & cek update di aplikasi)
+def ver = new groovy.json.JsonSlurper().parse(file('../../version.json'))
+
+android {
+    namespace 'id.co.suryakamangta.cetaksj'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'id.co.suryakamangta.cetaksj'
+        minSdk 21
+        targetSdk 34
+        versionCode ver.versionCode as int
+        versionName ver.versionName as String
+    }
+
+    signingConfigs {
+        release {
+            def ks = System.getenv('SK_KEYSTORE_FILE')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('SK_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('SK_KEY_ALIAS')
+                keyPassword System.getenv('SK_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig System.getenv('SK_KEYSTORE_FILE') ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    buildFeatures { buildConfig true }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
